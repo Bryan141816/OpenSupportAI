@@ -23,11 +23,17 @@ public static class DepencyInjection
     services.AddScoped<IKnowledgebaseRepositoy, KnowledgebaseRepository>();
     services.AddScoped<CreateKnowledgeBase>();
     services.AddScoped<SearcKnowledgeBase>();
-    services.AddHttpClient<IEmbedding, Embedding>(client =>
-   {
-     client.BaseAddress = new Uri("http://localhost:11434/");
-     client.Timeout = TimeSpan.FromSeconds(30);
-   });
+    services.AddHttpClient<IEmbedding, Embedding>((serviceProvider, client) =>
+    {
+      var configuration = serviceProvider.GetRequiredService<IConfiguration>();
+
+      client.BaseAddress = new Uri(configuration["Embedding:BaseUrl"]!);
+
+      if (int.TryParse(configuration["Embedding:TimeoutSeconds"], out var timeout))
+      {
+        client.Timeout = TimeSpan.FromSeconds(timeout);
+      }
+    });
 
     return services;
   }
