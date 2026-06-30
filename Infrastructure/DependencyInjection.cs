@@ -5,6 +5,8 @@ using OpenSupportAI.Application.Repositories.Implementation;
 using OpenSupportAI.Infrastructure.Integrations.Embeddings.Interface;
 using OpenSupportAI.Infrastructure.Integrations.Embeddings;
 using OpenSupportAI.Application.CQRS;
+using OpenSupportAI.Application.CQRS.Command;
+using OpenSupportAI.Application.CQRS.Query;
 
 namespace OpenSupportAI.Infrastructure.DependencyInjection;
 
@@ -21,8 +23,8 @@ public static class DepencyInjection
             configuration.GetConnectionString("DefaultConnection")));
 
     services.AddScoped<IKnowledgebaseRepositoy, KnowledgebaseRepository>();
-    services.AddScoped<CreateKnowledgeBase>();
-    services.AddScoped<SearcKnowledgeBase>();
+    services.AddScoped<KnowledeBaseCommand>();
+    services.AddScoped<KnowledgeBaseQuery>();
     services.AddHttpClient<IEmbedding, Embedding>((serviceProvider, client) =>
     {
       var configuration = serviceProvider.GetRequiredService<IConfiguration>();
