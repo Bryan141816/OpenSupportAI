@@ -1,0 +1,38 @@
+{
+  "intents": [
+    {
+      "category": "greeting",
+      "patterns": [
+        "hello",
+        "hi",
+        "hey",
+        "good morning",
+        "good afternoon",
+        "good evening",
+        "howdy",
+        "hi there"
+      ]
+    },
+    {
+      "category": "goodbye",
+      "patterns": [
+        "bye",
+        "goodbye",
+        "see you later",
+        "see you",
+        "take care",
+        "have a nice day"
+      ]
+    },
+    {
+      "category": "thanks",
+      "patterns": [
+        "thanks",
+        "thank you",
+        "thank you so much",
+        "much appreciated",
+        "thanks a lot"
+      ]
+    }
+  ]
+}
