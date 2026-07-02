@@ -40,8 +40,8 @@ public class KnowledgeBaseController : ControllerBase
       });
     }
   }
-  [HttpGet]
-  public async Task<ActionResult<ResponseKnowledgeBaseDTO[]>> Get([FromQuery] int id)
+  [HttpGet("{id:int}")]
+  public async Task<ActionResult<ResponseKnowledgeBaseDTO[]>> Get(int id)
   {
     try
     {
@@ -52,22 +52,22 @@ public class KnowledgeBaseController : ControllerBase
     {
       return StatusCode(StatusCodes.Status500InternalServerError, new
       {
-        message = "An error occurred while retriving the knowledge base entry.",
+        message = "An error occurred while retrieving the knowledge base entry.",
         error = ex.Message
       });
     }
   }
-  [HttpGet("get_all")]
+  [HttpGet]
   public async Task<ActionResult<ResponseKnowledgeBaseDTO[]>> GetAll()
   {
     return await _knowledgeBaseQuery.GetAll();
   }
-  [HttpDelete]
-  public async Task<IActionResult> Delete([FromQuery] int Id)
+  [HttpDelete("{id:int}")]
+  public async Task<IActionResult> Delete(int id)
   {
     try
     {
-      var result = await _knowledgeBaseCommand.Delete(Id);
+      var result = await _knowledgeBaseCommand.Delete(id);
       return Ok(new
       {
         message = "Record deleted successfully"

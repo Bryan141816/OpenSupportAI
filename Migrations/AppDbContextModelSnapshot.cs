@@ -22,6 +22,48 @@ namespace OpenSupportAI.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("OpenSupportAI.Domain.Entities.IntentsCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("IntentsCategory");
+                });
+
+            modelBuilder.Entity("OpenSupportAI.Domain.Entities.IntentsPatterns", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<SqlVector<float>>("Embedding")
+                        .HasColumnType("vector(768)");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.ToTable("IntentsPatterns");
+                });
+
             modelBuilder.Entity("OpenSupportAI.Domain.Entities.KnowledgeBased", b =>
                 {
                     b.Property<int>("Id")
@@ -45,6 +87,22 @@ namespace OpenSupportAI.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("KnowledgeBased");
+                });
+
+            modelBuilder.Entity("OpenSupportAI.Domain.Entities.IntentsPatterns", b =>
+                {
+                    b.HasOne("OpenSupportAI.Domain.Entities.IntentsCategory", "Category")
+                        .WithMany("Patterns")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("OpenSupportAI.Domain.Entities.IntentsCategory", b =>
+                {
+                    b.Navigation("Patterns");
                 });
 #pragma warning restore 612, 618
         }

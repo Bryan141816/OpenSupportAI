@@ -11,6 +11,8 @@ public class AppDbContext : DbContext
   }
 
   public DbSet<KnowledgeBased> KnowledgeBased => Set<KnowledgeBased>();
+  public DbSet<IntentsCategory> IntentsCategory => Set<IntentsCategory>();
+  public DbSet<IntentsPatterns> IntentsPatterns => Set<IntentsPatterns>();
 
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {
