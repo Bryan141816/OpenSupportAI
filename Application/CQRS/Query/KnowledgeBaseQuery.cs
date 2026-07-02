@@ -19,7 +19,7 @@ public class KnowledgeBaseQuery
     try
     {
       var result = await _knowledgebase.Get(Id);
-      if(result == null)
+      if (result == null)
       {
         throw new Exception("Knowledgebase record not found");
       }
@@ -34,6 +34,11 @@ public class KnowledgeBaseQuery
   {
     try
     {
+      var similar = await _knowledgebase.GetSimilar(value);
+      if (similar != null)
+      {
+        return similar;
+      }
       var embedding = await _embedding.Generate(value);
       if (embedding != null)
       {

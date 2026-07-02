@@ -82,7 +82,7 @@ public class KnowledgeBaseController : ControllerBase
       });
     }
   }
-  [HttpGet("search_embeddings")]
+  [HttpGet("search")]
   public async Task<ActionResult<ResponseKnowledgeBaseDTO>> Search([FromQuery] string query)
   {
     if (string.IsNullOrWhiteSpace(query))

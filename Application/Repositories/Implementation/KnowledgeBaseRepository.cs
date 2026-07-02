@@ -54,6 +54,19 @@ public class KnowledgebaseRepository : IKnowledgebaseRepositoy
         })
         .FirstOrDefaultAsync();
   }
+  public async Task<ResponseKnowledgeBaseDTO?> GetSimilar(string value)
+  {
+    var results = await _context.KnowledgeBased
+    .Where(x => EF.Functions.Like(x.Question, $"%{value}%"))
+    .Select(x => new ResponseKnowledgeBaseDTO
+    {
+      Id = x.Id,
+      Question = x.Question,
+      Answer = x.Answer
+    })
+    .FirstOrDefaultAsync();
+    return results;
+  }
   public async Task<ResponseKnowledgeBaseDTO[]> GetAll()
   {
     return await _context.KnowledgeBased.Select(x => new ResponseKnowledgeBaseDTO
