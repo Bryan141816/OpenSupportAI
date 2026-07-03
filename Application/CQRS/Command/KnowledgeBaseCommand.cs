@@ -19,52 +19,31 @@ public class KnowledeBaseCommand
 
   public async Task<bool> Add(CreateKnowledgeBaseDTO data)
   {
-    try
+    var embedding = await _embedding.Generate(data.Question);
+    if (embedding != null)
     {
-      var embedding = await _embedding.Generate(data.Question);
-      if (embedding != null)
+      var entity = new CreateKnowledgeBaseDto
       {
-        var entity = new CreateKnowledgeBaseDto
-        {
-          Question = data.Question,
-          Answer = data.Answer,
-          Embedding = embedding
-        };
-        await _knowledgebase.CreateAsync(entity);
-        return true;
-      }
-      throw new Exception("Something went wrong while converting to embedding");
+        Question = data.Question,
+        Answer = data.Answer,
+        Embedding = embedding
+      };
+      await _knowledgebase.CreateAsync(entity);
+      return true;
     }
-    catch (Exception e)
-    {
-      throw new Exception(e.Message);
-    }
+    throw new InvalidOperationException("Something went wrong while converting to embedding");
   }
   public async Task<bool> Delete(int Id)
   {
-    try
-    {
-      return await _knowledgebase.DeleteAsync(Id);
-    }
-    catch (Exception e)
-    {
-      throw new Exception(e.Message);
-    }
+    return await _knowledgebase.DeleteAsync(Id);
   }
   public async Task<ResponseKnowledgeBaseDTO> Update(UpdateKnowledgeBaseDto dto)
   {
-    try
+    float[]? newEmbedding = null;
+    if (dto.Question != null)
     {
-      float[]? newEmbedding = null;
-      if (dto.Question != null)
-      {
-        newEmbedding = await _embedding.Generate(dto.Question) ?? throw new Exception("Something went wrong while converting to embedding");
-      }
-      return await _knowledgebase.Update(dto, newEmbedding);
+      newEmbedding = await _embedding.Generate(dto.Question) ?? throw new Exception("Something went wrong while converting to embedding");
     }
-    catch (Exception e)
-    {
-      throw new Exception(e.Message);
-    }
+    return await _knowledgebase.Update(dto, newEmbedding);
   }
 }

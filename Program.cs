@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using OpenSupportAI.Api.ExceptionHandling;
 using OpenSupportAI.Infrastructure.Data;
 using OpenSupportAI.Infrastructure.Data.Seed;
 using OpenSupportAI.Infrastructure.DependencyInjection;
@@ -15,6 +16,8 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 var app = builder.Build();
 
 
@@ -37,6 +40,7 @@ if (args.Length > 0 && args[0].Equals("seed", StringComparison.OrdinalIgnoreCase
 
     return;
 }
+app.UseExceptionHandler();
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
