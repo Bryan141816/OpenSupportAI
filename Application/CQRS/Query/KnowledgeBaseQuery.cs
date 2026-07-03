@@ -1,4 +1,5 @@
 using OpenSupportAI.Application.DTOS;
+using OpenSupportAI.Application.Exceptions;
 using OpenSupportAI.Infrastructure.Integrations.Embeddings.Interface;
 using OpenSupportAI.Infrastructure.Repositories.Interface;
 
@@ -16,61 +17,43 @@ public class KnowledgeBaseQuery
   }
   public async Task<ResponseKnowledgeBaseDTO> Get(int Id)
   {
-    try
+    var result = await _knowledgebase.Get(Id);
+    if (result == null)
     {
-      var result = await _knowledgebase.Get(Id);
-      if (result == null)
-      {
-        throw new Exception("Knowledgebase record not found");
-      }
-      return result;
+      throw new NotFoundException("Knowledgebase record not found");
     }
-    catch (Exception e)
-    {
-      throw new Exception(e.Message);
-    }
+    return result;
   }
   public async Task<ResponseKnowledgeBaseDTO> Search(string value)
   {
-    try
+
+    if (string.IsNullOrWhiteSpace(value))
+      throw new ValidationException("Query is required.");
+
+    var similar = await _knowledgebase.GetSimilar(value);
+    if (similar != null)
+      return similar;
+
+    var embedding = await _embedding.Generate(value);
+
+    if (embedding == null)
+      throw new InvalidOperationException("Embedding generation failed.");
+
+    var result = await _knowledgebase.SearchEmbedding(embedding);
+
+    if (result == null)
+      throw new NotFoundException("No similar knowledge found.");
+
+    return new ResponseKnowledgeBaseDTO
     {
-      var similar = await _knowledgebase.GetSimilar(value);
-      if (similar != null)
-      {
-        return similar;
-      }
-      var embedding = await _embedding.Generate(value);
-      if (embedding != null)
-      {
-        var result = await _knowledgebase.SearchEmbedding(embedding);
-        if (result == null)
-        {
-          throw new Exception("Error occured while searching");
-        }
-        return new ResponseKnowledgeBaseDTO
-        {
-          Id = result.Id,
-          Question = result.Question,
-          Answer = result.Answer
-        };
-      }
-      throw new Exception("Error occured while searching");
-    }
-    catch (Exception e)
-    {
-      throw new Exception("Error occured while searching");
-    }
+      Id = result.Id,
+      Question = result.Question,
+      Answer = result.Answer
+    };
+
   }
   public async Task<ResponseKnowledgeBaseDTO[]> GetAll()
   {
-    try
-    {
-      return await _knowledgebase.GetAll();
-    }
-    catch (Exception e)
-    {
-      throw new Exception(e.Message);
-    }
+    return await _knowledgebase.GetAll();
   }
-
 }

@@ -1,6 +1,7 @@
 using Microsoft.Data.SqlTypes;
 using Microsoft.EntityFrameworkCore;
 using OpenSupportAI.Application.DTOS;
+using OpenSupportAI.Application.Exceptions;
 using OpenSupportAI.Domain.Entities;
 using OpenSupportAI.Infrastructure.Data;
 using OpenSupportAI.Infrastructure.DTOS;
@@ -33,14 +34,16 @@ public class KnowledgebaseRepository : IKnowledgebaseRepositoy
   {
     var vector = new SqlVector<float>(embedding);
 
-    var result = await _context.KnowledgeBased
+    return await _context.KnowledgeBased
+        .Where(k => EF.Functions.VectorDistance(
+            "cosine",
+            k.Embedding!,
+            vector) < 0.25)
         .OrderBy(k => EF.Functions.VectorDistance(
             "cosine",
             k.Embedding!,
             vector))
         .FirstOrDefaultAsync();
-
-    return result;
   }
   public async Task<ResponseKnowledgeBaseDTO?> Get(int id)
   {
@@ -82,7 +85,7 @@ public class KnowledgebaseRepository : IKnowledgebaseRepositoy
 
     if (entity == null)
     {
-      return false;
+      throw new NotFoundException("Knowledgebase record not found");
     }
 
     _context.KnowledgeBased.Remove(entity);
@@ -97,7 +100,7 @@ public class KnowledgebaseRepository : IKnowledgebaseRepositoy
 
     if (entity == null)
     {
-      return null;
+      throw new NotFoundException("Knowledgebase record not found");
     }
 
     if (data.Question != null)
@@ -113,8 +116,6 @@ public class KnowledgebaseRepository : IKnowledgebaseRepositoy
     {
       entity.Answer = data.Answer;
     }
-
-
 
     await _context.SaveChangesAsync();
 

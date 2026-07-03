@@ -1,6 +1,5 @@
 
 using Microsoft.AspNetCore.Mvc;
-using OpenSupportAI.Application.CQRS;
 using OpenSupportAI.Application.CQRS.Command;
 using OpenSupportAI.Application.CQRS.Query;
 using OpenSupportAI.Application.DTOS;
@@ -22,40 +21,19 @@ public class KnowledgeBaseController : ControllerBase
   [HttpPost]
   public async Task<IActionResult> Create(CreateKnowledgeBaseDTO dto)
   {
-    try
-    {
-      var result = await _knowledgeBaseCommand.Add(dto);
+    var result = await _knowledgeBaseCommand.Add(dto);
 
-      return Ok(new
-      {
-        message = "Knowledgebase created successfully."
-      });
-    }
-    catch (Exception ex)
+    return Ok(new
     {
-      return StatusCode(StatusCodes.Status500InternalServerError, new
-      {
-        message = "An error occurred while creating the knowledge base entry.",
-        error = ex.Message
-      });
-    }
+      message = "Knowledgebase created successfully.",
+      data = result
+    });
   }
   [HttpGet("{id:int}")]
   public async Task<ActionResult<ResponseKnowledgeBaseDTO[]>> Get(int id)
   {
-    try
-    {
-      var result = await _knowledgeBaseQuery.Get(id);
-      return Ok(result);
-    }
-    catch (Exception ex)
-    {
-      return StatusCode(StatusCodes.Status500InternalServerError, new
-      {
-        message = "An error occurred while retrieving the knowledge base entry.",
-        error = ex.Message
-      });
-    }
+    var result = await _knowledgeBaseQuery.Get(id);
+    return Ok(result);
   }
   [HttpGet]
   public async Task<ActionResult<ResponseKnowledgeBaseDTO[]>> GetAll()
@@ -65,55 +43,24 @@ public class KnowledgeBaseController : ControllerBase
   [HttpDelete("{id:int}")]
   public async Task<IActionResult> Delete(int id)
   {
-    try
+    var result = await _knowledgeBaseCommand.Delete(id);
+    return Ok(new
     {
-      var result = await _knowledgeBaseCommand.Delete(id);
-      return Ok(new
-      {
-        message = "Record deleted successfully"
-      });
-    }
-    catch (Exception ex)
-    {
-      return StatusCode(StatusCodes.Status500InternalServerError, new
-      {
-        message = "An error occurred while deleting the knowledge base entry.",
-        error = ex.Message
-      });
-    }
+      message = "Record deleted successfully"
+    });
+
   }
   [HttpGet("search")]
   public async Task<ActionResult<ResponseKnowledgeBaseDTO>> Search([FromQuery] string query)
   {
-    if (string.IsNullOrWhiteSpace(query))
-      return BadRequest("Query is required.");
-
     var result = await _knowledgeBaseQuery.Search(query);
-
-    if (result == null)
-      return NotFound(new
-      {
-        message = "No matching knowledge found."
-      });
-
     return Ok(result);
   }
 
   [HttpPatch]
   public async Task<ActionResult<ResponseKnowledgeBaseDTO>> Update(UpdateKnowledgeBaseDto dto)
   {
-    try
-    {
-      var result = await _knowledgeBaseCommand.Update(dto);
-      return Ok(result);
-    }
-    catch (Exception ex)
-    {
-      return StatusCode(StatusCodes.Status500InternalServerError, new
-      {
-        message = "An error occurred while updating the knowledge base entry.",
-        error = ex.Message
-      });
-    }
+    var result = await _knowledgeBaseCommand.Update(dto);
+    return Ok(result);
   }
 }
